@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACERTA OU PERDA</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #141820;
+      --surface-2: #1c222d;
+      --border: #2a3242;
+      --text: #f3f5f8;
+      --muted: #9aa4b6;
+      --accent: #ffffff;
+      --accent-ink: #0c0e12;
+      --ok: #16a34a;
+      --ok-bg: rgba(22, 163, 74, 0.16);
+      --bad: #dc2626;
+      --bad-bg: rgba(220, 38, 38, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .creator-lives {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .creator-badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .lives {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .grid-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .option-btn strong {
+      font-size: 0.95rem;
+    }
+
+    .option-btn span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .option-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .option-btn.active span {
+      color: #262b36;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 14px;
+      padding: 15px 20px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.92;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .timer-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.2s linear;
+    }
+
+    .statement {
+      font-size: clamp(1.2rem, 3.6vw, 1.55rem);
+      font-weight: 800;
+      line-height: 1.35;
+      min-height: 76px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      border-radius: 16px;
+      padding: 18px 14px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    .choice-btn.sim:hover {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .choice-btn.nao:hover {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .feedback {
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback.ok {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .feedback.bad {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+    }
+
+    .feedback-title {
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .feedback-text {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="creator-lives">
+        <div class="creator-badge">Criador: João Felipe</div>
+        <div class="lives" id="livesDisplay" aria-label="Vidas restantes">❤️❤️❤️</div>
+      </div>
+      <div class="stats">
+        <div class="pill" id="scorePill">0 PTS</div>
+        <div class="pill" id="bestPill">RECORDE: 0</div>
+        <button class="icon-btn" id="soundBtn" type="button">Som: Ligado</button>
+      </div>
+    </header>
+
+    <section class="card" id="startScreen">
+      <div>
+        <div class="kicker">Desafio de Conhecimento</div>
+        <h1>ACERTA OU PERDA</h1>
+        <p class="lead">Escolha o tema e a dificuldade. Leia a afirmação e responda <strong>SIM</strong> ou <strong>NÃO</strong> antes do tempo acabar!</p>
+      </div>
+
+      <div>
+        <div class="section-title">1. Escolha o tema</div>
+        <div class="grid-options" id="themeOptions">
+          <button class="option-btn active" type="button" data-theme="esportes">
+            <strong>Futebol &amp; Esportes</strong>
+            <span>Copas, clubes, Olimpíadas e regras.</span>
+          </button>
+          <button class="option-btn" type="button" data-theme="historia">
+            <strong>História &amp; Pré-História</strong>
+            <span>Pré-história, civilizações e fatos históricos.</span>
+          </button>
+          <button class="option-btn" type="button" data-theme="misto">
+            <strong>Misto (Tudo)</strong>
+            <span>Esportes, História e Pré-história juntos.</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">2. Escolha a dificuldade</div>
+        <div class="grid-options" id="diffOptions">
+          <button class="option-btn active" type="button" data-diff="facil">
+            <strong>Fácil</strong>
+            <span>Mais tempo e perguntas diretas.</span>
+          </button>
+          <button class="option-btn" type="button" data-diff="medio">
+            <strong>Médio</strong>
+            <span>Tempo equilibrado e detalhes extras.</span>
+          </button>
+          <button class="option-btn" type="button" data-diff="dificil">
+            <strong>Difícil</strong>
+            <span>Tempo curto e desafios afiados.</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="startBtn" type="button">COMEÇAR JOGO</button>
+    </section>
+
+    <section class="card hidden" id="gameScreen">
+      <div class="meta-row">
+        <span class="badge" id="qThemeBadge">TEMA</span>
+        <span class="badge" id="qDiffBadge">DIFICULDADE</span>
+        <span class="badge" id="qCounterBadge">PERGUNTA 1</span>
+      </div>
+
+      <div class="timer-bar">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+
+      <p class="statement" id="statementText">Carregando...</p>
+
+      <div class="choices">
+        <button class="choice-btn sim" id="btnSim" type="button">SIM</button>
+        <button class="choice-btn nao" id="btnNao" type="button">NÃO</button>
+      </div>
+
+      <div class="feedback hidden" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-text" id="feedbackText"></div>
+      </div>
+
+      <button class="primary-btn hidden" id="nextBtn" type="button">PRÓXIMA</button>
+    </section>
+
+    <section class="card hidden" id="endScreen">
+      <div>
+        <div class="kicker">Fim de Jogo</div>
+        <h1 id="endTitle">VOCÊ PERDEU TODAS AS VIDAS</h1>
+        <p class="lead" id="endSummary"></p>
+      </div>
+      <button class="primary-btn" id="restartBtn" type="button">JOGAR NOVAMENTE</button>
+      <button class="icon-btn" id="homeBtn" type="button" style="padding: 12px;">Voltar ao início</button>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // Futebol & Esportes - Fácil
+      { theme: "esportes", diff: "facil", text: "Uma partida oficial de futebol tem dois tempos de 45 minutos?", answer: true, info: "Sim, são dois tempos de 45 minutos (sem contar acréscimos)." },
+      { theme: "esportes", diff: "facil", text: "Na Copa do Mundo, a seleção brasileira já foi campeã mais de três vezes?", answer: true, info: "Sim, o Brasil conquistou cinco títulos mundiais (1958, 1962, 1970, 1994 e 2002)." },
+      { theme: "esportes", diff: "facil", text: "No basquete, uma cesta feita fora da linha de três pontos vale dois pontos?", answer: false, info: "Não, vale três pontos; cestas dentro do arco valem dois pontos." },
+      { theme: "esportes", diff: "facil", text: "Os Jogos Olímpicos acontecem a cada quatro anos?", answer: true, info: "Sim, tanto os Jogos de Verão quanto os de Inverno seguem ciclo de quatro anos." },
+
+      // Futebol & Esportes - Médio
+      { theme: "esportes", diff: "medio", text: "Um jogador pode marcar gol direto de cobrança de escanteio?", answer: true, info: "Sim, é o chamado gol olímpico, permitido pelas regras do futebol." },
+      { theme: "esportes", diff: "medio", text: "No vôlei, cada equipe pode tocar na bola até quatro vezes antes de devolvê-la?", answer: false, info: "Não, o limite é de três toques (o bloqueio não conta como toque)." },
+      { theme: "esportes", diff: "medio", text: "A bola oficial de futebol tem circunferência máxima de 70 cm?", answer: true, info: "Sim, a regra estabelece circunferência entre 68 cm e 70 cm." },
+      { theme: "esportes", diff: "medio", text: "O tênis de mesa surgiu na Inglaterra no final do século XIX?", answer: true, info: "Sim, começou como brincadeira de salão na Inglaterra vitoriana." },
+
+      // Futebol & Esportes - Difícil
+      { theme: "esportes", diff: "dificil", text: "Em uma cobrança de pênalti, o cobrador pode tocar na bola duas vezes seguidas?", answer: false, info: "Não, o cobrador não pode tocar na bola novamente antes que ela toque outro jogador." },
+      { theme: "esportes", diff: "dificil", text: "A primeira Copa do Mundo foi disputada no Uruguai em 1930?", answer: true, info: "Sim, o Uruguai sediou e venceu a edição inaugural em 1930." },
+      { theme: "esportes", diff: "dificil", text: "Na natação olímpica, o nado livre exige que o nadador use apenas o estilo crawl?", answer: false, info: "Não, no nado livre o atleta pode usar qualquer estilo, embora o crawl seja o mais rápido." },
+      { theme: "esportes", diff: "dificil", text: "A regra do impedimento existe no futebol desde o século XIX?", answer: true, info: "Sim, regras de impedimento já existiam em versões iniciais do futebol no século XIX." },
+
+      // História & Pré-História - Fácil
+      { theme: "historia", diff: "facil", text: "Os dinossauros viveram junto com os primeiros seres humanos modernos?", answer: false, info: "Não, os dinossauros não-avianos desapareceram há cerca de 66 milhões de anos." },
+      { theme: "historia", diff: "facil", text: "Pinturas rupestres são desenhos feitos em paredes de cavernas na Pré-História?", answer: true, info: "Sim, povos pré-históricos pintavam cenas de caça, animais e símbolos nas rochas." },
+      { theme: "historia", diff: "facil", text: "Os antigos egípcios construíram pirâmides?", answer: true, info: "Sim, as pirâmides são monumentos funerários icônicos do Egito Antigo." },
+      { theme: "historia", diff: "facil", text: "A escrita já existia durante todo o período Paleolítico?", answer: false, info: "Não, a invenção da escrita marca o fim da Pré-História e o início da História." },
+
+      // História & Pré-História - Médio
+      { theme: "historia", diff: "medio", text: "O domínio do fogo ampliou a capacidade de proteção e alimentação dos hominídeos?", answer: true, info: "Sim, o fogo ajudou na defesa contra predadores, aquecimento e preparo de alimentos." },
+      { theme: "historia", diff: "medio", text: "A agricultura e a domesticação de animais ganharam força no período Neolítico?", answer: true, info: "Sim, o Neolítico ficou marcado pelo sedentarismo, agricultura e criação de animais." },
+      { theme: "historia", diff: "medio", text: "O Império Romano ficava localizado principalmente na América do Sul?", answer: false, info: "Não, o Império Romano concentrou-se ao redor do mar Mediterrâneo (Europa, Norte da África e Oriente Médio)." },
+      { theme: "historia", diff: "medio", text: "A Grécia Antiga ficou conhecida por cidades-estado como Atenas e Esparta?", answer: true, info: "Sim, Atenas e Esparta foram duas das mais influentes cidades-estado gregas." },
+
+      // História & Pré-História - Difícil
+      { theme: "historia", diff: "dificil", text: "O fóssil de Lucy pertence à espécie Australopithecus afarensis?", answer: true, info: "Sim, o esqueleto de Lucy, encontrado na Etiópia, é classificado como Australopithecus afarensis." },
+      { theme: "historia", diff: "dificil", text: "A Idade do Bronze veio antes da Idade da Pedra?", answer: false, info: "Não, a Idade da Pedra antecedeu a Idade dos Metais (Cobre, Bronze e Ferro)." },
+      { theme: "historia", diff: "dificil", text: "A escrita cuneiforme surgiu na Mesopotâmia?", answer: true, info: "Sim, a escrita cuneiforme foi desenvolvida na Mesopotâmia, entre os rios Tigre e Eufrates." },
+      { theme: "historia", diff: "dificil", text: "A Revolução Industrial começou no século XVIII na Inglaterra?", answer: true, info: "Sim, teve início na Grã-Bretanha (Inglaterra) na segunda metade do século XVIII." }
+    ];
+
+    const DIFF_CONFIG = {
+      facil: { label: "FÁCIL", time: 14, points: 10 },
+      medio: { label: "MÉDIO", time: 10, points: 20 },
+      dificil: { label: "DIFÍCIL", time: 7, points: 30 }
+    };
+
+    const THEME_LABELS = {
+      esportes: "FUTEBOL & ESPORTES",
+      historia: "HISTÓRIA & PRÉ-HISTÓRIA",
+      misto: "MISTO (TUDO)"
+    };
+
+    let selectedTheme = "esportes";
+    let selectedDiff = "facil";
+    let lives = 3;
+    let score = 0;
+    let questionCount = 0;
+    let pool = [];
+    let currentQuestion = null;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const livesDisplay = document.getElementById("livesDisplay");
+    const scorePill = document.getElementById("scorePill");
+    const bestPill = document.getElementById("bestPill");
+    const soundBtn = document.getElementById("soundBtn");
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const endScreen = document.getElementById("endScreen");
+    const startBtn = document.getElementById("startBtn");
+    const qThemeBadge = document.getElementById("qThemeBadge");
+    const qDiffBadge = document.getElementById("qDiffBadge");
+    const qCounterBadge = document.getElementById("qCounterBadge");
+    const timerFill = document.getElementById("timerFill");
+    const statementText = document.getElementById("statementText");
+    const btnSim = document.getElementById("btnSim");
+    const btnNao = document.getElementById("btnNao");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackText = document.getElementById("feedbackText");
+    const nextBtn = document.getElementById("nextBtn");
+    const endTitle = document.getElementById("endTitle");
+    const endSummary = document.getElementById("endSummary");
+    const restartBtn = document.getElementById("restartBtn");
+    const homeBtn = document.getElementById("homeBtn");
+
+    function getBestScore() {
+      return Number(localStorage.getItem("acerta_ou_perda_best") || 0);
+    }
+
+    function setBestScore(val) {
+      localStorage.setItem("acerta_ou_perda_best", String(val));
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === "ok") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.08);
+        } else {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(146.83, audioCtx.currentTime + 0.1);
+        }
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.23);
+      } catch (_) {}
+    }
+
+    function updateHud() {
+      const safeLives = Math.max(0, lives);
+      livesDisplay.textContent = "❤️".repeat(safeLives) + "🖤".repeat(Math.max(0, 3 - safeLives));
+      scorePill.textContent = `${score} PTS`;
+      bestPill.textContent = `RECORDE: ${getBestScore()}`;
+    }
+
+    function setupOptionGroup(containerId, setter) {
+      const container = document.getElementById(containerId);
+      const buttons = container.querySelectorAll(".option-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          setter(btn);
+        });
+      });
+    }
+
+    setupOptionGroup("themeOptions", (btn) => {
+      selectedTheme = btn.dataset.theme;
+    });
+
+    setupOptionGroup("diffOptions", (btn) => {
+      selectedDiff = btn.dataset.diff;
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "Som: Ligado" : "Som: Mudo";
+    });
+
+    function buildPool() {
+      let filtered = QUESTIONS.filter((q) => {
+        const themeMatch = selectedTheme === "misto" ? true : q.theme === selectedTheme;
+        const diffMatch = q.diff === selectedDiff;
+        return themeMatch && diffMatch;
+      });
+      if (filtered.length < 4) {
+        filtered = QUESTIONS.filter((q) =>
+          selectedTheme === "misto" ? true : q.theme === selectedTheme
+        );
+      }
+      const copy = [...filtered];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      lives = 3;
+      score = 0;
+      questionCount = 0;
+      pool = buildPool();
+      updateHud();
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      clearInterval(timerInterval);
+      if (pool.length === 0) {
+        pool = buildPool();
+      }
+      currentQuestion = pool.pop();
+      questionCount += 1;
+
+      const cfg = DIFF_CONFIG[selectedDiff];
+      timeLeft = cfg.time;
+
+      qThemeBadge.textContent = THEME_LABELS[currentQuestion.theme];
+      qDiffBadge.textContent = cfg.label;
+      qCounterBadge.textContent = `PERGUNTA ${questionCount}`;
+      statementText.textContent = currentQuestion.text;
+
+      feedbackBox.classList.add("hidden");
+      feedbackBox.classList.remove("ok", "bad");
+      nextBtn.classList.add("hidden");
+      btnSim.disabled = false;
+      btnNao.disabled = false;
+
+      timerFill.style.width = "100%";
+      const startTime = Date.now();
+      const totalMs = cfg.time * 1000;
+
+      timerInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const remainingPct = Math.max(0, 100 - (elapsed / totalMs) * 100);
+        timerFill.style.width = `${remainingPct}%`;
+        if (elapsed >= totalMs) {
+          clearInterval(timerInterval);
+          handleAnswer(null, true);
+        }
+      }, 100);
+    }
+
+    function handleAnswer(userChoice, timedOut = false) {
+      clearInterval(timerInterval);
+      btnSim.disabled = true;
+      btnNao.disabled = true;
+
+      const isCorrect = !timedOut && userChoice === currentQuestion.answer;
+      const cfg = DIFF_CONFIG[selectedDiff];
+
+      feedbackBox.classList.remove("hidden", "ok", "bad");
+      if (isCorrect) {
+        score += cfg.points;
+        if (score > getBestScore()) {
+          setBestScore(score);
+        }
+        playTone("ok");
+        feedbackBox.classList.add("ok");
+        feedbackTitle.textContent = `ACERTOU! +${cfg.points} PTS`;
+      } else {
+        lives -= 1;
+        playTone("bad");
+        feedbackBox.classList.add("bad");
+        feedbackTitle.textContent = timedOut ? "TEMPO ESGOTADO! -1 VIDA" : "PERDEU 1 VIDA!";
+      }
+
+      const respostaCorretaTexto = currentQuestion.answer ? "SIM" : "NÃO";
+      feedbackText.textContent = `Resposta correta: ${respostaCorretaTexto}. ${currentQuestion.info}`;
+      updateHud();
+
+      if (lives <= 0) {
+        nextBtn.textContent = "VER RESULTADO";
+      } else {
+        nextBtn.textContent = "PRÓXIMA";
+      }
+      nextBtn.classList.remove("hidden");
+    }
+
+    btnSim.addEventListener("click", () => handleAnswer(true, false));
+    btnNao.addEventListener("click", () => handleAnswer(false, false));
+
+    nextBtn.addEventListener("click", () => {
+      if (lives <= 0) {
+        showEndScreen();
+      } else {
+        nextQuestion();
+      }
+    });
+
+    function showEndScreen() {
+      gameScreen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+      endSummary.textContent = `Você respondeu ${questionCount} pergunta(s), fez ${score} ponto(s) e o recorde atual é ${getBestScore()} ponto(s).`;
+    }
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+    homeBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      endScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      lives = 3;
+      updateHud();
+    });
+
+    updateHud();
+  </script>
+</body>
+</html>
